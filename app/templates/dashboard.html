@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats-grid animate-fade-in">
+    <div class="stat-card glass">
+        <div class="stat-value" id="total-tasks">{{ stats.total }}</div>
+        <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card glass">
+        <div class="stat-value" style="color: var(--success);" id="completed-tasks">{{ stats.completed }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card glass">
+        <div class="stat-value" style="color: var(--warning);" id="pending-tasks">{{ stats.pending }}</div>
+        <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card glass">
+        <div class="stat-value" style="color: var(--primary);" id="completion-rate">{{ stats.completion_rate }}%</div>
+        <div class="stat-label">Completion Rate</div>
+    </div>
+</div>
+
+<div class="task-header animate-fade-in">
+    <h2>Your Tasks</h2>
+    <button class="btn btn-primary" style="width: auto; padding: 0.6rem 1.5rem;" onclick="openModal()">+ Add New Task</button>
+</div>
+
+<div class="task-list animate-fade-in">
+    {% for task in tasks %}
+    <div class="task-card glass">
+        <div class="task-info">
+            <h3 style="text-decoration: {{ 'line-through' if task.status == 'Completed' else 'none' }}; color: {{ 'var(--text-muted)' if task.status == 'Completed' else 'var(--text-main)' }}">
+                {{ task.title }}
+            </h3>
+            <p>{{ task.description }}</p>
+            <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
+                <span class="badge {{ 'badge-completed' if task.status == 'Completed' else 'badge-pending' }}">
+                    {{ task.status }}
+                </span>
+                <span class="badge {{ 'badge-high' if task.priority == 'High' else '' }}" style="background: rgba(255,255,255,0.05); color: var(--text-muted);">
+                    {{ task.priority }} Priority
+                </span>
+            </div>
+        </div>
+        <div class="task-meta">
+            <div class="actions">
+                <button class="icon-btn" onclick="toggleTaskStatus({{ task.id }}, '{{ task.status }}')" title="Toggle Status">
+                    {% if task.status == 'Completed' %}
+                        🔄
+                    {% else %}
+                        ✅
+                    {% endif %}
+                </button>
+                <button class="icon-btn" onclick="deleteTask({{ task.id }})" title="Delete Task" style="color: var(--danger);">
+                    🗑️
+                </button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+        No tasks yet. Click "+ Add New Task" to get started!
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Task Modal -->
+<div id="taskModal" class="modal">
+    <div class="modal-content glass animate-fade-in">
+        <h2 style="margin-bottom: 1.5rem;">Add New Task</h2>
+        <form onsubmit="addTask(event)">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" name="title" required placeholder="What needs to be done?">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="Add more details..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <select name="priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="button" class="btn" onclick="closeModal()" style="background: rgba(255,255,255,0.05);">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create Task</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
